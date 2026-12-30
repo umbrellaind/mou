@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Umbrella Quotation &amp; MoU Portal</title>
+<style>
+  :root {
+    --red: #b71c1c;
+    --red-dark: #7f0000;
+    --gold: #d4a017;
+    --gold-light: #fff8e1;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --ok: #15803d;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  body.rtl { direction: rtl; text-align: right; }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, var(--red-dark), var(--red));
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { height: 42px; width: auto; background: #fff; border-radius: 6px; padding: 3px; }
+  .brand h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.2px; }
+  .brand small { color: #fde68a; display: block; font-size: 0.72rem; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge-user { background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; }
+  select.lang-sel {
+    padding: 6px 10px; border-radius: 6px; border: 1px solid var(--gold);
+    background: #fff; color: #111; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+  }
+
+  /* Layout */
+  .container { max-width: 1120px; margin: 18px auto; padding: 0 14px 40px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 10px 18px; border: 1px solid var(--border); background: #fff;
+    border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--text);
+  }
+  .tab-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 1.05rem; color: var(--red-dark);
+    border-bottom: 2px solid var(--gold); padding-bottom: 6px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+    font-size: 0.9rem; background: #fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--red); box-shadow: 0 0 0 2px rgba(183,28,28,0.12);
+  }
+  .hint { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; border-radius: 6px; border: none; cursor: pointer;
+    font-weight: 600; font-size: 0.88rem;
+  }
+  .btn-primary { background: var(--red); color: #fff; }
+  .btn-primary:hover { background: var(--red-dark); }
+  .btn-gold { background: var(--gold); color: #111; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+  .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
+  th { background: #f3f4f6; font-weight: 700; color: #111; white-space: nowrap; }
+  body.rtl th, body.rtl td { text-align: right; }
+  .status-pill {
+    display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 0.74rem; font-weight: 700;
+  }
+  .st-draft { background: #e5e7eb; color: #374151; }
+  .st-signed { background: #fef3c7; color: #92400e; }
+  .st-approved { background: #dcfce7; color: #166534; }
+  .st-revision { background: #fee2e2; color: #991b1b; }
+
+  /* Camera & Signature Pad */
+  .verify-box {
+    border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 12px; background: #fafafa;
+  }
+  .verify-preview {
+    max-width: 180px; max-height: 140px; border-radius: 6px; border: 1px solid var(--border);
+    margin-top: 8px; display: none;
+  }
+  video.cam-live { width: 100%; max-width: 280px; border-radius: 6px; border: 1px solid #999; display: none; margin-top: 8px; }
+  canvas.sig-pad {
+    width: 100%; max-width: 440px; height: 150px; background: #fff;
+    border: 1.5px solid #94a3b8; border-radius: 6px; touch-action: none; cursor: crosshair; display: block;
+  }
+  .gps-pill { font-size: 0.78rem; color: var(--ok); font-weight: 600; margin-top: 6px; }
+
+  /* Toast / Status */
+  #toast {
+    position: fixed; bottom: 18px; right: 18px; background: #111827; color: #fff;
+    padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  .hidden { display: none !important; }
+
+  /* Printable MoU Document */
+  .mou-doc {
+    background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 22px; margin-bottom: 16px;
+  }
+  .mou-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 3px solid var(--red); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+  }
+  .mou-header img { height: 56px; }
+  .mou-title { font-size: 1.25rem; font-weight: 800; color: var(--red-dark); text-align: center; margin: 10px 0; }
+  .mou-page-break { page-break-before: always; margin-top: 24px; padding-top: 16px; border-top: 2px dashed var(--gold); }
+  .qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 12px; }
+  .qr-card {
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; background: var(--gold-light);
+  }
+  .qr-card img { width: 130px; height: 130px; object-fit: contain; background: #fff; padding: 4px; border-radius: 6px; }
+  .qr-card a { display: inline-block; margin-top: 6px; color: var(--red-dark); font-weight: 700; font-size: 0.82rem; text-decoration: none; }
+  .verif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+  .verif-card { border: 1px solid #9ca3af; border-radius: 8px; padding: 10px; text-align: center; font-size: 0.78rem; background: #fafafa; }
+  .verif-card img.vphoto { width: 92px; height: 92px; object-fit: cover; border-radius: 6px; border: 1px solid #ccc; margin: 4px auto; display: block; }
+  .verif-card img.vsign { max-width: 140px; height: 52px; object-fit: contain; margin: 4px auto; display: block; background: #fff; border: 1px solid #eee; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex;
+    align-items: center; justify-content: center; z-index: 1000; padding: 14px;
+  }
+  .modal { background: #fff; border-radius: 10px; max-width: 560px; width: 100%; padding: 18px; max-height: 92vh; overflow-y: auto; }
+
+  /* Print styles */
+  @media print {
+    .no-print, .topbar, .tabs, #toast, .modal-bg { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .mou-doc { border: none; padding: 0; }
+    .mou-page-break { border-top: none; padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="brand">
+    <img id="hdrLogo" src="https://drive.google.com/thumbnail?id=1UO0fEXABfF08rbTxP0n2q-ETBCVi5N8k&sz=w600" alt="Umbrella Logo" />
+    <div>
+      <h1 data-i18n="appTitle">Umbrella Quotation &amp; MoU Portal</h1>
+      <small>Always and Anywhere With You • umbrellagroup.one</small>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge-user" id="userBadge">Checking SSO...</span>
+    <select class="lang-sel" id="langSelect" onchange="changeLanguage(this.value)">
+      <option value="English">English</option>
+      <option value="Hindi">हिंदी (Hindi)</option>
+      <option value="Bangla">বাংলা (Bangla)</option>
+      <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="Urdu">اردو (Urdu)</option>
+      <option value="Telugu">తెలుగు (Telugu)</option>
+      <option value="Marathi">मराठी (Marathi)</option>
+    </select>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SSO FALLBACK LOGIN (only shown if no Master Portal SSO found & not client link) -->
+  <div id="ssoLoginCard" class="card hidden no-print" style="max-width:460px;margin:40px auto;">
+    <h2>Umbrella SSO Login</h2>
+    <p class="hint" style="margin-bottom:12px;">Master Portal session not detected. Please open from Umbrella Master Portal or enter your registered Email / Staff ID.</p>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="drkshitijqm5@gmail.com" />
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Staff / User ID</label>
+      <input type="text" id="loginUserId" placeholder="ADMIN-01" />
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Display Name</label>
+      <input type="text" id="loginName" placeholder="Dr. Kshitij Kumar" />
+    </div>
+    <button class="btn btn-primary" onclick="manualLogin()">Continue to Portal</button>
+  </div>
+
+  <!-- STAFF PORTAL AREA -->
+  <div id="staffApp" class="hidden">
+    <div class="tabs no-print">
+      <button class="tab-btn active" id="tabNew" onclick="switchTab('new')" data-i18n="tabNew">New Quotation / MoU</button>
+      <button class="tab-btn" id="tabList" onclick="switchTab('list')" data-i18n="tabList">My Quotations</button>
+      <button class="tab-btn" id="tabPreview" onclick="switchTab('preview')" data-i18n="tabPreview">Document Preview</button>
+    </div>
+
+    <!-- TAB 1: FORM -->
+    <div id="panelNew">
+      <div class="card">
+        <h2 id="formHeading" data-i18n="clientDetails">1. Client / Organization Details</h2>
+        <input type="hidden" id="editQuotationId" />
+        <div class="grid">
+          <div class="field">
+            <label data-i18n="orgName">Name of Organization *</label>
+            <input type="text" id="orgName" placeholder="e.g. City Hospital" />
+          </div>
+          <div class="field">
+            <label data-i18n="contactPerson">Contact Person Name *</label>
+            <input type="text" id="contactPerson" placeholder="e.g. Dr. Rajesh Sharma" />
+          </div>
+          <div class="field">
+            <label data-i18n="mobile">Mobile Number *</label>
+            <input type="tel" id="mobileNumber" placeholder="+91 9876543210" />
+          </div>
+          <div class="field">
+            <label data-i18n="email">Email Address</label>
+            <input type="email" id="emailAddress" placeholder="hospital@email.com" />
+          </div>
+          <div class="field">
+            <label data-i18n="address">Address</label>
+            <input type="text" id="address" placeholder="Street / Area" />
+          </div>
+          <div class="field">
+            <label data-i18n="city">City</label>
+            <input type="text" id="city" placeholder="Kanpur" />
+          </div>
+          <div class="field">
+            <label data-i18n="state">State</label>
+            <input type="text" id="state" placeholder="Uttar Pradesh" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="serviceFees">2. Program, Fees &amp; Expenses</h2>
+        <div class="grid">
+          <div class="field">
+            <label data-i18n="serviceName">Service / Program *</label>
+            <select id="serviceCode" onchange="onProgramChange()">
+              <option value="">-- Select Program --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="unitLabel">Number of Beds / Tests / Chairs *</label>
+            <input type="number" id="bedNumber" min="0" placeholder="e.g. 25" oninput="autoCalcGovFee()" />
+            <div class="hint" id="slabHint">Select a program to auto-calculate Government Fee.</div>
+          </div>
+          <div class="field">
+            <label data-i18n="consultancyFee">Umbrella Consultancy Fee (₹) *</label>
+            <input type="number" id="consultancyFee" placeholder="e.g. 80000" />
+          </div>
+          <div class="field">
+            <label data-i18n="govFee">Government Fee (Auto / Editable)</label>
+            <input type="text" id="governmentFee" placeholder="Auto-filled from Fee Matrix" />
+            <div class="hint">You can edit or clear this if custom fee applies.</div>
+          </div>
+          <div class="field">
+            <label>Auditor Expense</label>
+            <select id="auditorExpense">
+              <option value="Hospital Provide">Hospital Provide</option>
+              <option value="Umbrella Included">Umbrella Included</option>
+              <option value="As Actual">As Actual</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Key Staff Expense</label>
+            <select id="keyStaffExpense">
+              <option value="Hospital Provide">Hospital Provide</option>
+              <option value="Umbrella Included">Umbrella Included</option>
+              <option value="As Actual">As Actual</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Posters &amp; Wall Painting</label>
+            <select id="postersWallPainting">
+              <option value="Hospital Provide">Hospital Provide</option>
+              <option value="Umbrella Included">Umbrella Included</option>
+              <option value="As Actual">As Actual</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Materials Expense</label>
+            <select id="materialsExpense">
+              <option value="Hospital Provide">Hospital Provide</option>
+              <option value="Umbrella Included">Umbrella Included</option>
+              <option value="As Actual">As Actual</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Reports (If Any)</label>
+            <select id="reportsExpense">
+              <option value="Hospital Provide">Hospital Provide</option>
+              <option value="Umbrella Included">Umbrella Included</option>
+              <option value="As Actual">As Actual</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="staffVerifyCard">
+        <h2 data-i18n="staffVerify">3. Representative Verification (Live Photo &amp; GPS)</h2>
+        <div class="verify-box">
+          <div class="actions-row" style="margin-top:0;">
+            <button type="button" class="btn btn-outline" onclick="startCamera('staff')">📷 Open Live Camera</button>
+            <button type="button" class="btn btn-gold hidden" id="staffSnapBtn" onclick="snapPhoto('staff')">Capture Photo</button>
+            <button type="button" class="btn btn-outline" onclick="captureGPS('staff')">📍 Capture GPS Location</button>
+          </div>
+          <video id="staffVideo" class="cam-live" autoplay playsinline></video>
+          <img id="staffPhotoPreview" class="verify-preview" alt="Staff photo" />
+          <div id="staffGpsText" class="gps-pill"></div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" id="saveBtn" onclick="saveQuotation()">💾 Generate &amp; Save MoU</button>
+        <button class="btn btn-gold" onclick="previewCurrentForm()">👁 Preview Document</button>
+        <button class="btn btn-outline" onclick="resetForm()">↺ Clear / New</button>
+      </div>
+
+      <!-- INTERNAL STAFF FEEDBACK BOX -->
+      <div class="card no-print" style="margin-top:20px;background:#fffbeb;">
+        <h2 style="font-size:0.95rem;">Internal Feedback / Improvement Suggestion (Hidden from Client)</h2>
+        <div class="grid">
+          <div class="field">
+            <label>Rating (1-5)</label>
+            <select id="fbRating">
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Good</option>
+              <option value="3">3 - Okay</option>
+              <option value="2">2 - Needs Work</option>
+              <option value="1">1 - Issue</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>What should we improve?</label>
+            <input type="text" id="fbText" placeholder="Write suggestion for portal or MoU..." />
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="submitInternalFeedback()">Send Feedback</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: LIST -->
+    <div id="panelList" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h2 style="margin:0;border:none;padding:0;" data-i18n="tabList">My Quotations</h2>
+          <button class="btn btn-outline btn-sm" onclick="loadQuotationsList()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>MoU ID</th>
+                <th>Organization</th>
+                <th>Program</th>
+                <th>Consultancy Fee</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="listBody">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PREVIEW -->
+    <div id="panelPreview" class="hidden">
+      <div class="actions-row no-print" style="margin-bottom:12px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+        <button class="btn btn-gold" id="pvCopyWaBtn" onclick="copyWhatsAppMsg(currentDoc)">📲 Copy WhatsApp Msg</button>
+        <button class="btn btn-outline" id="pvCopyLinkBtn" onclick="copyClientLink(currentDoc)">🔗 Copy Client Sign Link</button>
+      </div>
+      <div id="staffDocContainer"></div>
+    </div>
+  </div>
+
+  <!-- CLIENT PUBLIC SIGN VIEW -->
+  <div id="clientApp" class="hidden">
+    <div class="actions-row no-print" style="margin-bottom:12px;">
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print / Download PDF</button>
+    </div>
+    <div id="clientDocContainer"></div>
+
+    <!-- CLIENT ACCEPT & SIGN BOX -->
+    <div class="card no-print" id="clientSignBox">
+      <h2 data-i18n="acceptSignTitle">Accept &amp; Sign This MoU</h2>
+      <div class="grid" style="margin-bottom:12px;">
+        <div class="field">
+          <label data-i18n="signName">Signatory Name *</label>
+          <input type="text" id="clientSignName" placeholder="Full Name" />
+        </div>
+        <div class="field">
+          <label data-i18n="signDesig">Designation *</label>
+          <input type="text" id="clientSignDesig" placeholder="Director / Owner / MS" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label data-i18n="signHere">Signature Pad (Draw with finger or mouse) *</label>
+        <canvas id="clientSigCanvas" class="sig-pad" width="440" height="150"></canvas>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="clearSignature('clientSigCanvas')">Clear Signature</button>
+      </div>
+      <div class="verify-box" style="margin-bottom:12px;">
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-outline" onclick="startCamera('client')">📷 Take Live Photo *</button>
+          <button type="button" class="btn btn-gold hidden" id="clientSnapBtn" onclick="snapPhoto('client')">Capture Photo</button>
+          <button type="button" class="btn btn-outline" onclick="captureGPS('client')">📍 Capture GPS *</button>
+        </div>
+        <video id="clientVideo" class="cam-live" autoplay playsinline></video>
+        <img id="clientPhotoPreview" class="verify-preview" alt="Client photo" />
+        <div id="clientGpsText" class="gps-pill"></div>
+      </div>
+      <button class="btn btn-ok" onclick="submitClientSignature()">✅ Confirm &amp; Submit Signed MoU</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADMIN APPROVAL MODAL -->
+<div id="approveModal" class="modal-bg hidden">
+  <div class="modal">
+    <h2 style="margin-top:0;color:var(--red-dark);">Office Admin Final Approval</h2>
+    <p class="hint" id="approveInfo"></p>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Admin Remarks</label>
+      <textarea id="adminRemarks" rows="2" placeholder="Optional approval/revision note"></textarea>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Admin Signature (optional if saved in sheet)</label>
+      <canvas id="adminSigCanvas" class="sig-pad" width="440" height="130"></canvas>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="clearSignature('adminSigCanvas')">Clear</button>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-ok" onclick="submitAdminDecision('APPROVE')">✅ Approve &amp; Lock</button>
+      <button class="btn btn-primary" onclick="submitAdminDecision('REJECT')">↩ Request Revision</button>
+      <button class="btn btn-outline" onclick="closeApproveModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ==================== CONFIG ==================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxyhR_55_ljSDS4gCPfOZbP2w7ISEnvrlyQFvqRgr4lyzFHWY47Oex7UTVDrT9Y0PvW/exec';
+
+let BOOT = { programs: [], fees: [], terms: [], links: [] };
+let USER = { userId: '', email: '', name: '', role: 'STAFF', canApprove: false };
+let ALL_QUOTES = [];
+let currentDoc = null;
+let approveTargetId = '';
+let currentLang = 'English';
+
+// Camera & GPS state
+const mediaState = {
+  staff: { stream: null, photo: '', lat: '', lng: '', time: '' },
+  client: { stream: null, photo: '', lat: '', lng: '', time: '' }
+};
+
+/* ==================== MULTILINGUAL LABELS ==================== */
+const I18N = {
+  English: {
+    appTitle: 'Umbrella Quotation & MoU Portal',
+    tabNew: 'New Quotation / MoU',
+    tabList: 'My Quotations',
+    tabPreview: 'Document Preview',
+    clientDetails: '1. Client / Organization Details',
+    orgName: 'Name of Organization *',
+    contactPerson: 'Contact Person Name *',
+    mobile: 'Mobile Number *',
+    email: 'Email Address',
+    address: 'Address',
+    city: 'City',
+    state: 'State',
+    serviceFees: '2. Program, Fees & Expenses',
+    serviceName: 'Service / Program *',
+    consultancyFee: 'Umbrella Consultancy Fee (₹) *',
+    govFee: 'Government Fee (Auto / Editable)',
+    staffVerify: '3. Representative Verification (Live Photo & GPS)',
+    docTitle: 'PRICE QUOTATION & MEMORANDUM OF UNDERSTANDING (MoU)',
+    termsTitle: 'Terms & Conditions',
+    resourcesTitle: 'Official Resources, Free Training & Support',
+    acceptSignTitle: 'Accept & Sign This MoU',
+    signName: 'Signatory Name *',
+    signDesig: 'Designation *',
+    signHere: 'Signature Pad (Draw with finger or mouse) *',
+    preparedBy: 'Prepared By (Umbrella Representative)',
+    acceptedBy: 'Accepted By (Client / Hospital)',
+    approvedBy: 'Verified & Approved By (Office Admin)'
+  },
+  Hindi: {
+    appTitle: 'Umbrella कोटेशन एवं MoU पोर्टल',
+    tabNew: 'नया कोटेशन / MoU',
+    tabList: 'मेरे कोटेशन',
+    tabPreview: 'डॉक्यूमेंट प्रीव्यू',
+    clientDetails: '1. क्लाइंट / संस्था का विवरण',
+    orgName: 'संस्था / अस्पताल का नाम *',
+    contactPerson: 'संपर्क व्यक्ति का नाम *',
+    mobile: 'मोबाइल नंबर *',
+    email: 'ईमेल पता',
+    address: 'पता',
+    city: 'शहर',
+    state: 'राज्य',
+    serviceFees: '2. प्रोग्राम, शुल्क और खर्च',
+    serviceName: 'सेवा / प्रोग्राम *',
+    consultancyFee: 'Umbrella कंसल्टेंसी शुल्क (₹) *',
+    govFee: 'सरकारी शुल्क (ऑटो / संपादन योग्य)',
+    staffVerify: '3. प्रतिनिधि सत्यापन (लाइव फोटो व GPS)',
+    docTitle: 'मूल्य कोटेशन एवं समझौता ज्ञापन (MoU)',
+    termsTitle: 'नियम एवं शर्तें',
+    resourcesTitle: 'आधिकारिक संसाधन, मुफ़्त ट्रेनिंग व सहायता',
+    acceptSignTitle: 'इस MoU को स्वीकार करें और हस्ताक्षर करें',
+    signName: 'हस्ताक्षरकर्ता का नाम *',
+    signDesig: 'पद (Designation) *',
+    signHere: 'सिग्नेचर पैड (उंगली या माउस से साइन करें) *',
+    preparedBy: 'तैयारकर्ता (Umbrella प्रतिनिधि)',
+    acceptedBy: 'स्वीकारकर्ता (क्लाइंट / अस्पताल)',
+    approvedBy: 'सत्यापित एवं स्वीकृत (ऑफिस एडमिन)'
+  },
+  Bangla: {
+    appTitle: 'Umbrella কোটেশন ও MoU পোর্টাল',
+    tabNew: 'নতুন কোটেশন / MoU',
+    tabList: 'আমার কোটেশন',
+    tabPreview: 'ডকুমেন্ট প্রিভিউ',
+    docTitle: 'মূল্য কোটেশন ও সমঝোতা স্মারক (MoU)',
+    termsTitle: 'শর্তাবলী',
+    resourcesTitle: 'অফিশিয়াল রিসোর্স ও বিনামূল্যে প্রশিক্ষণ',
+    acceptSignTitle: 'এই MoU গ্রহণ করুন ও স্বাক্ষর করুন',
+    preparedBy: 'প্রস্তুতকারক (Umbrella প্রতিনিধি)',
+    acceptedBy: 'গ্রহণকারী (ক্লায়েন্ট / হাসপাতাল)',
+    approvedBy: 'যাচাইকৃত ও অনুমোদিত (অফিস অ্যাডমিন)'
+  },
+  Punjabi: {
+    appTitle: 'Umbrella ਕੋਟੇਸ਼ਨ ਅਤੇ MoU ਪੋਰਟਲ',
+    tabNew: 'ਨਵੀਂ ਕੋਟੇਸ਼ਨ / MoU',
+    tabList: 'ਮੇਰੀਆਂ ਕੋਟੇਸ਼ਨਾਂ',
+    tabPreview: 'ਦਸਤਾਵੇਜ਼ ਪ੍ਰੀਵਿਊ',
+    docTitle: 'ਕੀਮਤ ਕੋਟੇਸ਼ਨ ਅਤੇ ਸਮਝੌਤਾ (MoU)',
+    termsTitle: 'ਨਿਯਮ ਅਤੇ ਸ਼ਰਤਾਂ',
+    resourcesTitle: 'ਅਧਿਕਾਰਤ ਸਰੋਤ ਅਤੇ ਮੁਫ਼ਤ ਸਿਖਲਾਈ',
+    acceptSignTitle: 'ਇਸ MoU ਨੂੰ ਸਵੀਕਾਰ ਕਰੋ ਅਤੇ ਦਸਤਖ਼ਤ ਕਰੋ',
+    preparedBy: 'ਤਿਆਰ ਕਰਤਾ (Umbrella ਪ੍ਰਤੀਨਿਧੀ)',
+    acceptedBy: 'ਸਵੀਕਾਰ ਕਰਤਾ (ਕਲਾਇੰਟ / ਹਸਪਤਾਲ)',
+    approvedBy: 'ਪ੍ਰਵਾਨਿਤ (ਆਫਿਸ ਐਡਮਿਨ)'
+  },
+  Urdu: {
+    appTitle: 'Umbrella کوٹیشن اور MoU پورٹل',
+    tabNew: 'نیا کوٹیشن / MoU',
+    tabList: 'میرے کوٹیشن',
+    tabPreview: 'دستاویز کا جائزہ',
+    docTitle: 'قیمت کوٹیشن اور مفاہمت کی یادداشت (MoU)',
+    termsTitle: 'شرائط و ضوابط',
+    resourcesTitle: 'سرکاری وسائل اور مفت تربیت',
+    acceptSignTitle: 'اس MoU کو قبول کریں اور دستخط کریں',
+    preparedBy: 'تیار کنندہ (Umbrella نمائندہ)',
+    acceptedBy: 'قبول کنندہ (کلائنٹ / اسپتال)',
+    approvedBy: 'تصدیق شدہ و منظور شدہ (آفس ایڈمن)'
+  },
+  Telugu: {
+    appTitle: 'Umbrella కొటేషన్ & MoU పోర్టల్',
+    tabNew: 'కొత్త కొటేషన్ / MoU',
+    tabList: 'నా కొటేషన్లు',
+    tabPreview: 'పత్రం ప్రివ్యూ',
+    docTitle: 'ధర కొటేషన్ & అవగాహన ఒప్పందం (MoU)',
+    termsTitle: 'నిబంధనలు మరియు షరతులు',
+    resourcesTitle: 'అధికారిక వనరులు మరియు ఉచిత శిక్షణ',
+    acceptSignTitle: 'ఈ MoUను అంగీకరించి సంతకం చేయండి',
+    preparedBy: 'తయారు చేసినవారు (Umbrella ప్రతినిధి)',
+    acceptedBy: 'ఆమోదించినవారు (క్లయింట్ / ఆసుపత్రి)',
+    approvedBy: 'ధృవీకరించబడింది (ఆఫీస్ అడ్మిన్)'
+  },
+  Marathi: {
+    appTitle: 'Umbrella कोटेशन आणि MoU पोर्टल',
+    tabNew: 'नवीन कोटेशन / MoU',
+    tabList: 'माझी कोटेशने',
+    tabPreview: 'कागदपत्र पूर्वावलोकन',
+    docTitle: 'किंमत कोटेशन आणि सामंजस्य करार (MoU)',
+    termsTitle: 'अटी आणि शर्ती',
+    resourcesTitle: 'अधिकृत संसाधने आणि मोफत प्रशिक्षण',
+    acceptSignTitle: 'हा MoU स्वीकारा आणि स्वाक्षरी करा',
+    preparedBy: 'तयार करणारे (Umbrella प्रतिनिधी)',
+    acceptedBy: 'स्वीकार करणारे (क्लायंट / रुग्णालय)',
+    approvedBy: 'सत्यापित आणि मंजूर (ऑफिस अॅडमिन)'
+  }
+};
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.English[key] || key;
+}
+
+function changeLanguage(lang) {
+  currentLang = lang;
+  document.body.classList.toggle('rtl', lang === 'Urdu');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  if (currentDoc) {
+    renderDocument('staffDocContainer', currentDoc);
+    renderDocument('clientDocContainer', currentDoc);
+  }
+}
+
+/* ==================== API HELPER ==================== */
+async function apiPost(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._t);
+  window._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+/* ==================== INIT & SSO ==================== */
+window.addEventListener('DOMContentLoaded', async () => {
+  initSigCanvas('clientSigCanvas');
+  initSigCanvas('adminSigCanvas');
+
+  const params = new URLSearchParams(window.location.search);
+  const qId = params.get('id');
+  const token = params.get('t');
+
+  // Client Public Signing Link Mode
+  if (qId && token) {
+    document.getElementById('userBadge').textContent = 'Client Signing View';
+    document.getElementById('clientApp').classList.remove('hidden');
+    try {
+      const data = await apiPost({ action: 'getByToken', id: qId, token: token });
+      if (!data.ok) {
+        document.getElementById('clientDocContainer').innerHTML = '<div class="card"><h2>Link Error</h2><p>' + data.error + '</p></div>';
+        document.getElementById('clientSignBox').classList.add('hidden');
+        return;
+      }
+      BOOT.terms = data.terms || [];
+      BOOT.links = data.links || [];
+      currentDoc = data.quotation;
+      if (currentDoc.Language && I18N[currentDoc.Language]) {
+        document.getElementById('langSelect').value = currentDoc.Language;
+        changeLanguage(currentDoc.Language);
+      } else {
+        renderDocument('clientDocContainer', currentDoc);
+      }
+      if (currentDoc.Status === 'Client Signed' || currentDoc.Status === 'Final Approved') {
+        document.getElementById('clientSignBox').innerHTML = '<p style="color:var(--ok);font-weight:700;">✅ This MoU has already been signed (' + currentDoc.Status + ').</p>';
+      }
+    } catch (e) {
+      toast('Error loading quotation: ' + e.message);
+    }
+    return;
+  }
+
+  // Staff / SSO Mode
+  try {
+    const boot = await apiPost({ action: 'bootstrap' });
+    if (boot.ok) {
+      BOOT = boot;
+      populateProgramsDropdown();
+      const logoRow = (BOOT.links || []).find(l => l.Link_ID === 'LNK-LOGO-HDR');
+      if (logoRow && logoRow.QR_or_Image_URL) document.getElementById('hdrLogo').src = logoRow.QR_or_Image_URL;
+    }
+  } catch (e) {
+    toast('Could not load sheet data: ' + e.message);
+  }
+
+  // Check Master Portal SSO via URL params or localStorage
+  const ssoEmail = params.get('email') || localStorage.getItem('umbrella_user_email') || localStorage.getItem('userEmail') || '';
+  const ssoId = params.get('userId') || params.get('id') || localStorage.getItem('umbrella_user_id') || '';
+  const ssoName = params.get('name') || localStorage.getItem('umbrella_user_name') || '';
+
+  if (ssoEmail || ssoId) {
+    await completeLogin(ssoEmail, ssoId, ssoName);
+  } else {
+    document.getElementById('userBadge').textContent = 'Not Logged In';
+    document.getElementById('ssoLoginCard').classList.remove('hidden');
+  }
+});
+
+async function manualLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const uid = document.getElementById('loginUserId').value.trim();
+  const name = document.getElementById('loginName').value.trim();
+  if (!email && !uid) { toast('Enter Email or Staff ID'); return; }
+  localStorage.setItem('umbrella_user_email', email);
+  localStorage.setItem('umbrella_user_id', uid);
+  localStorage.setItem('umbrella_user_name', name);
+  await completeLogin(email, uid, name);
+}
+
+async function completeLogin(email, userId, name) {
+  try {
+    const r = await apiPost({ action: 'checkUser', email, userId });
+    USER = {
+      userId: r.userId || userId || email,
+      email: r.email || email,
+      name: r.name || name || email,
+      role: r.role || 'STAFF',
+      canApprove: !!r.canApprove
+    };
+  } catch (e) {
+    USER = { userId: userId || email, email, name: name || email, role: 'STAFF', canApprove: false };
+  }
+  document.getElementById('ssoLoginCard').classList.add('hidden');
+  document.getElementById('staffApp').classList.remove('hidden');
+  document.getElementById('userBadge').textContent = USER.name + ' (' + USER.role + ')';
+  loadQuotationsList();
+}
+
+/* ==================== PROGRAMS & DYNAMIC FEE MATRIX ==================== */
+function populateProgramsDropdown() {
+  const sel = document.getElementById('serviceCode');
+  sel.innerHTML = '<option value="">-- Select Program --</option>';
+  (BOOT.programs || []).forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.Program_Code;
+    opt.textContent = p.Program_Name_EN;
+    sel.appendChild(opt);
+  });
+}
+
+function onProgramChange() {
+  const code = document.getElementById('serviceCode').value;
+  const slabs = (BOOT.fees || []).filter(f => f.Program_Code === code);
+  const label = document.getElementById('unitLabel');
+  if (slabs.length > 0 && slabs[0].Unit_Type) {
+    label.textContent = 'Number of ' + slabs[0].Unit_Type + ' *';
+  } else {
+    label.textContent = 'Number of Beds / Tests / Chairs *';
+  }
+  autoCalcGovFee();
+}
+
+function autoCalcGovFee() {
+  const code = document.getElementById('serviceCode').value;
+  const qty = Number(document.getElementById('bedNumber').value);
+  const hint = document.getElementById('slabHint');
+  const govInput = document.getElementById('governmentFee');
+  if (!code || !qty) {
+    hint.textContent = 'Enter count to auto-fill Government Fee slab.';
+    return;
+  }
+  const slabs = (BOOT.fees || []).filter(f => f.Program_Code === code);
+  const match = slabs.find(s => qty >= Number(s.Min_Unit) && qty <= Number(s.Max_Unit));
+  if (match) {
+    const base = Number(match.Base_Gov_Fee || 0);
+    const gst = Number(match.GST_Percent || 18);
+    if (base > 0) {
+      let text = '₹' + base.toLocaleString('en-IN') + ' + ' + gst + '% GST';
+      if (Number(match.Focus_Assessment_Fee) > 0) text += ' (Focus: ₹' + Number(match.Focus_Assessment_Fee).toLocaleString('en-IN') + ')';
+      govInput.value = text;
+      hint.textContent = 'Matched slab: ' + match.Slab_Label;
+    } else {
+      govInput.value = match.Notes || '';
+      hint.textContent = 'Editable slab: ' + match.Slab_Label;
+    }
+  } else {
+    hint.textContent = 'No matching slab found — enter custom fee if applicable.';
+  }
+}
+
+/* ==================== CAMERA & GPS ==================== */
+async function startCamera(role) {
+  const video = document.getElementById(role + 'Video');
+  const snapBtn = document.getElementById(role + 'SnapBtn');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    mediaState[role].stream = stream;
+    video.srcObject = stream;
+    video.style.display = 'block';
+    snapBtn.classList.remove('hidden');
+  } catch (e) {
+    toast('Camera permission denied or unavailable.');
+  }
+}
+
+function snapPhoto(role) {
+  const video = document.getElementById(role + 'Video');
+  const img = document.getElementById(role + 'PhotoPreview');
+  const snapBtn = document.getElementById(role + 'SnapBtn');
+  const canvas = document.createElement('canvas');
+  canvas.width = 400;
+  canvas.height = Math.round((video.videoHeight / video.videoWidth) * 400) || 300;
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+  mediaState[role].photo = dataUrl;
+  img.src = dataUrl;
+  img.style.display = 'block';
+  if (mediaState[role].stream) {
+    mediaState[role].stream.getTracks().forEach(tr => tr.stop());
+  }
+  video.style.display = 'none';
+  snapBtn.classList.add('hidden');
+  toast('Live photo captured!');
+}
+
+function captureGPS(role) {
+  const out = document.getElementById(role + 'GpsText');
+  if (!navigator.geolocation) { toast('GPS not supported on this device.'); return; }
+  out.textContent = 'Capturing GPS...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    mediaState[role].lat = pos.coords.latitude.toFixed(6);
+    mediaState[role].lng = pos.coords.longitude.toFixed(6);
+    mediaState[role].time = new Date().toLocaleString('en-IN');
+    out.textContent = '📍 GPS Locked: ' + mediaState[role].lat + ', ' + mediaState[role].lng;
+  }, () => {
+    out.textContent = '';
+    toast('Please allow Location permission.');
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+/* ==================== SIGNATURE PAD ==================== */
+function initSigCanvas(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#111827';
+  let drawing = false;
+  canvas._signed = false;
+
+  const getPos = e => {
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches ? e.touches[0] : e;
+    return {
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  };
+  const start = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); canvas._signed = true; e.preventDefault(); };
+  const end = () => { drawing = false; };
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', move, { passive: false });
+  canvas.addEventListener('touchend', end);
+}
+
+function clearSignature(canvasId) {
+  const c = document.getElementById(canvasId);
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  c._signed = false;
+}
+
+/* ==================== TABS & FORM ACTIONS ==================== */
+function switchTab(name) {
+  ['new', 'list', 'preview'].forEach(n => {
+    document.getElementById('tab' + n.charAt(0).toUpperCase() + n.slice(1)).classList.toggle('active', n === name);
+    document.getElementById('panel' + n.charAt(0).toUpperCase() + n.slice(1)).classList.toggle('hidden', n !== name);
+  });
+  if (name === 'list') loadQuotationsList();
+}
+
+function readFormData() {
+  const code = document.getElementById('serviceCode').value;
+  const prog = (BOOT.programs || []).find(p => p.Program_Code === code);
+  return {
+    quotationId: document.getElementById('editQuotationId').value,
+    language: currentLang,
+    orgName: document.getElementById('orgName').value.trim(),
+    bedNumber: document.getElementById('bedNumber').value.trim(),
+    contactPerson: document.getElementById('contactPerson').value.trim(),
+    mobileNumber: document.getElementById('mobileNumber').value.trim(),
+    emailAddress: document.getElementById('emailAddress').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    city: document.getElementById('city').value.trim(),
+    state: document.getElementById('state').value.trim(),
+    serviceCode: code,
+    serviceName: prog ? prog.Program_Name_EN : code,
+    consultancyFee: document.getElementById('consultancyFee').value.trim(),
+    governmentFee: document.getElementById('governmentFee').value.trim(),
+    auditorExpense: document.getElementById('auditorExpense').value,
+    keyStaffExpense: document.getElementById('keyStaffExpense').value,
+    postersWallPainting: document.getElementById('postersWallPainting').value,
+    materialsExpense: document.getElementById('materialsExpense').value,
+    reportsExpense: document.getElementById('reportsExpense').value
+  };
+}
+
+async function saveQuotation() {
+  const f = readFormData();
+  if (!f.orgName || !f.contactPerson || !f.mobileNumber || !f.serviceCode || !f.consultancyFee) {
+    toast('Please fill all required (*) fields.');
+    return;
+  }
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  try {
+    let res;
+    if (f.quotationId) {
+      res = await apiPost({ action: 'update', ...f, editedBy: USER.name });
+      if (res.ok) toast('Updated & logged in Rev column!');
+    } else {
+      res = await apiPost({
+        action: 'create',
+        ...f,
+        createdById: USER.userId,
+        createdByName: USER.name,
+        staffPhotoBase64: mediaState.staff.photo,
+        staffGpsLat: mediaState.staff.lat,
+        staffGpsLng: mediaState.staff.lng,
+        staffGpsTime: mediaState.staff.time
+      });
+      if (res.ok) {
+        toast('Saved! MoU ID: ' + res.quotationId);
+        currentDoc = {
+          Quotation_ID: res.quotationId,
+          Access_Token: res.accessToken,
+          Created_Timestamp: res.timestamp,
+          Created_By_Name: USER.name,
+          Org_Name: f.orgName, Bed_Number: f.bedNumber,
+          Contact_Person: f.contactPerson, Mobile_Number: f.mobileNumber,
+          Email_Address: f.emailAddress, Address: f.address, City: f.city, State: f.state,
+          Service_Name: f.serviceName, Consultancy_Fee: f.consultancyFee, Government_Fee: f.governmentFee,
+          Auditor_Expense: f.auditorExpense, Key_Staff_Expense: f.keyStaffExpense,
+          Posters_Wall_Painting: f.postersWallPainting, Materials_Expense: f.materialsExpense, Reports_Expense: f.reportsExpense,
+          Staff_Photo_URL: res.staffPhotoUrl || mediaState.staff.photo,
+          Staff_GPS_Lat: mediaState.staff.lat, Staff_GPS_Lng: mediaState.staff.lng, Staff_GPS_Time: mediaState.staff.time,
+          Status: 'Draft'
+        };
+        renderDocument('staffDocContainer', currentDoc);
+        switchTab('preview');
+      }
+    }
+    if (!res.ok) toast(res.error || 'Error saving.');
+  } catch (e) {
+    toast('Network error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Generate & Save MoU';
+  }
+}
+
+function previewCurrentForm() {
+  const f = readFormData();
+  currentDoc = {
+    Quotation_ID: f.quotationId || 'PREVIEW',
+    Created_Timestamp: new Date().toLocaleString('en-IN'),
+    Created_By_Name: USER.name,
+    Org_Name: f.orgName, Bed_Number: f.bedNumber,
+    Contact_Person: f.contactPerson, Mobile_Number: f.mobileNumber,
+    Email_Address: f.emailAddress, Address: f.address, City: f.city, State: f.state,
+    Service_Name: f.serviceName, Consultancy_Fee: f.consultancyFee, Government_Fee: f.governmentFee,
+    Auditor_Expense: f.auditorExpense, Key_Staff_Expense: f.keyStaffExpense,
+    Posters_Wall_Painting: f.postersWallPainting, Materials_Expense: f.materialsExpense, Reports_Expense: f.reportsExpense,
+    Staff_Photo_URL: mediaState.staff.photo,
+    Staff_GPS_Lat: mediaState.staff.lat, Staff_GPS_Lng: mediaState.staff.lng, Staff_GPS_Time: mediaState.staff.time,
+    Status: 'Draft'
+  };
+  renderDocument('staffDocContainer', currentDoc);
+  switchTab('preview');
+}
+
+function resetForm() {
+  document.getElementById('editQuotationId').value = '';
+  document.getElementById('formHeading').textContent = t('clientDetails');
+  ['orgName','bedNumber','contactPerson','mobileNumber','emailAddress','address','city','state','consultancyFee','governmentFee'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('serviceCode').value = '';
+  document.getElementById('slabHint').textContent = 'Select a program to auto-calculate Government Fee.';
+  document.getElementById('staffVerifyCard').classList.remove('hidden');
+}
+
+/* ==================== LIST & ACTIONS ==================== */
+async function loadQuotationsList() {
+  const body = document.getElementById('listBody');
+  try {
+    const res = await apiPost({ action: 'list', userId: USER.userId, email: USER.email });
+    ALL_QUOTES = res.quotations || [];
+    if (ALL_QUOTES.length === 0) {
+      body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No quotations found yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = ALL_QUOTES.map((q, idx) => {
+      const st = String(q.Status || 'Draft');
+      const stClass = st === 'Final Approved' ? 'st-approved' : st === 'Client Signed' ? 'st-signed' : st === 'Revision Required' ? 'st-revision' : 'st-draft';
+      const canEdit = (st === 'Draft' || st === 'Revision Required');
+      const canApprove = (USER.canApprove || USER.role === 'ADMIN') && st === 'Client Signed';
+      return `<tr>
+        <td><b>${q.Quotation_ID}</b></td>
+        <td>${q.Org_Name || ''}<br><small style="color:var(--muted)">${q.City || ''}</small></td>
+        <td>${q.Service_Name || ''}</td>
+        <td>₹${Number(q.Consultancy_Fee || 0).toLocaleString('en-IN')}</td>
+        <td><span class="status-pill ${stClass}">${st}</span></td>
+        <td>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="viewQuote(${idx})">View</button>
+            ${canEdit ? `<button class="btn btn-outline btn-sm" onclick="editQuote(${idx})">Edit</button>` : ''}
+            <button class="btn btn-gold btn-sm" onclick="copyWhatsAppMsg(ALL_QUOTES[${idx}])">WA</button>
+            <button class="btn btn-outline btn-sm" onclick="copyClientLink(ALL_QUOTES[${idx}])">Link</button>
+            ${canApprove ? `<button class="btn btn-ok btn-sm" onclick="openApproveModal('${q.Quotation_ID}','${(q.Org_Name||'').replace(/'/g,'')}')">Approve</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch (e) {
+    body.innerHTML = '<tr><td colspan="6" style="color:red;">Error loading list: ' + e.message + '</td></tr>';
+  }
+}
+
+function viewQuote(idx) {
+  currentDoc = ALL_QUOTES[idx];
+  renderDocument('staffDocContainer', currentDoc);
+  switchTab('preview');
+}
+
+function editQuote(idx) {
+  const q = ALL_QUOTES[idx];
+  document.getElementById('editQuotationId').value = q.Quotation_ID;
+  document.getElementById('formHeading').textContent = 'Editing ' + q.Quotation_ID + ' (Logged in Rev column)';
+  document.getElementById('orgName').value = q.Org_Name || '';
+  document.getElementById('bedNumber').value = q.Bed_Number || '';
+  document.getElementById('contactPerson').value = q.Contact_Person || '';
+  document.getElementById('mobileNumber').value = q.Mobile_Number || '';
+  document.getElementById('emailAddress').value = q.Email_Address || '';
+  document.getElementById('address').value = q.Address || '';
+  document.getElementById('city').value = q.City || '';
+  document.getElementById('state').value = q.State || '';
+  document.getElementById('serviceCode').value = q.Service_Code || '';
+  document.getElementById('consultancyFee').value = q.Consultancy_Fee || '';
+  document.getElementById('governmentFee').value = q.Government_Fee || '';
+  document.getElementById('auditorExpense').value = q.Auditor_Expense || 'Hospital Provide';
+  document.getElementById('keyStaffExpense').value = q.Key_Staff_Expense || 'Hospital Provide';
+  document.getElementById('postersWallPainting').value = q.Posters_Wall_Painting || 'Hospital Provide';
+  document.getElementById('materialsExpense').value = q.Materials_Expense || 'Hospital Provide';
+  document.getElementById('reportsExpense').value = q.Reports_Expense || 'Hospital Provide';
+  document.getElementById('staffVerifyCard').classList.add('hidden');
+  switchTab('new');
+}
+
+function getShareUrl(q) {
+  const base = window.location.origin + window.location.pathname;
+  return base + '?id=' + encodeURIComponent(q.Quotation_ID) + '&t=' + encodeURIComponent(q.Access_Token || '');
+}
+
+function copyClientLink(q) {
+  if (!q || !q.Access_Token) { toast('Save the quotation first to generate a link.'); return; }
+  const url = getShareUrl(q);
+  navigator.clipboard.writeText(url).then(() => toast('Client signing link copied!'));
+}
+
+function copyWhatsAppMsg(q) {
+  if (!q) return;
+  const link = q.Access_Token ? getShareUrl(q) : '';
+  const msg =
+`*Umbrella Healthcare Consultancy*
+Quotation / MoU ID: ${q.Quotation_ID}
+Organization: ${q.Org_Name} (${q.City || ''})
+Service: ${q.Service_Name}
+Consultancy Fee: ₹${Number(q.Consultancy_Fee || 0).toLocaleString('en-IN')}
+Government Fee: ${q.Government_Fee || 'As actual'}
+
+View & Digitally Sign MoU here:
+${link}
+
+Always and Anywhere With You | umbrellagroup.one`;
+  navigator.clipboard.writeText(msg).then(() => toast('WhatsApp message copied!'));
+}
+
+/* ==================== RENDER 3-PAGE BRANDED MoU DOCUMENT ==================== */
+function renderDocument(containerId, q) {
+  if (!q) return;
+  const logoRow = (BOOT.links || []).find(l => l.Link_ID === 'LNK-LOGO-HDR');
+  const logoUrl = (logoRow && logoRow.QR_or_Image_URL) ? logoRow.QR_or_Image_URL : 'https://drive.google.com/thumbnail?id=1UO0fEXABfF08rbTxP0n2q-ETBCVi5N8k&sz=w600';
+
+  const qrItems = (BOOT.links || []).filter(l => l.Type === 'QR_LINK');
+  const termsHtml = (BOOT.terms || []).map(tr => {
+    const text = (currentLang === 'Hindi' && tr.Clause_HI) ? tr.Clause_HI : (tr.Clause_EN || '');
+    return `<li style="margin-bottom:6px;"><b>${tr.Category}:</b> ${text}</li>`;
+  }).join('');
+
+  const qrHtml = qrItems.map(item => `
+    <div class="qr-card">
+      ${item.QR_or_Image_URL ? `<img src="${item.QR_or_Image_URL}" alt="${item.Title}" />` : `<div style="height:130px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;font-weight:700;color:var(--red);">PDF / Link</div>`}
+      <div><a href="${item.Target_URL}" target="_blank">${item.Title}</a></div>
+      <div style="font-size:0.74rem;color:#374151;margin-top:4px;">${currentLang === 'Hindi' ? (item.Caption_HI || item.Caption_EN) : (item.Caption_EN || '')}</div>
+    </div>
+  `).join('');
+
+  const html = `
+  <div class="mou-doc">
+    <!-- PAGE 1 -->
+    <div class="mou-header">
+      <img src="${logoUrl}" alt="Umbrella" />
+      <div style="text-align:right;font-size:0.8rem;">
+        <div><b>MoU / Quotation ID:</b> ${q.Quotation_ID || ''}</div>
+        <div><b>Date:</b> ${q.Created_Timestamp || ''}</div>
+        <div><b>Status:</b> ${q.Status || 'Draft'}</div>
+      </div>
+    </div>
+    <div class="mou-title">${t('docTitle')}</div>
+
+    <table>
+      <tr><th colspan="4" style="background:var(--red);color:#fff;">Party Second (Client / Organization Details)</th></tr>
+      <tr>
+        <th>Organization</th><td><b>${q.Org_Name || ''}</b></td>
+        <th>Beds / Units</th><td>${q.Bed_Number || ''}</td>
+      </tr>
+      <tr>
+        <th>Contact Person</th><td>${q.Contact_Person || ''}</td>
+        <th>Mobile Number</th><td>${q.Mobile_Number || ''}</td>
+      </tr>
+      <tr>
+        <th>City / State</th><td>${q.City || ''}${q.State ? ', ' + q.State : ''}</td>
+        <th>Email</th><td>${q.Email_Address || ''}</td>
+      </tr>
+      <tr><th>Address</th><td colspan="3">${q.Address || ''}</td></tr>
+    </table>
+
+    <table style="margin-top:14px;">
+      <tr><th colspan="4" style="background:var(--red);color:#fff;">Selected Service &amp; Fee Breakdown</th></tr>
+      <tr><th>Service Name</th><td colspan="3"><b>${q.Service_Name || ''}</b></td></tr>
+      <tr>
+        <th>Umbrella Consultancy Fee</th><td><b>₹${Number(q.Consultancy_Fee || 0).toLocaleString('en-IN')}</b></td>
+        <th>Government Fee</th><td>${q.Government_Fee || 'As actual'}</td>
+      </tr>
+      <tr>
+        <th>Auditor Expense</th><td>${q.Auditor_Expense || 'Hospital Provide'}</td>
+        <th>Key Staff Expense</th><td>${q.Key_Staff_Expense || 'Hospital Provide'}</td>
+      </tr>
+      <tr>
+        <th>Posters &amp; Wall Painting</th><td>${q.Posters_Wall_Painting || 'Hospital Provide'}</td>
+        <th>Materials Expense</th><td>${q.Materials_Expense || 'Hospital Provide'}</td>
+      </tr>
+      <tr><th>Reports (If Any)</th><td colspan="3">${q.Reports_Expense || 'Hospital Provide'}</td></tr>
+    </table>
+
+    <!-- PAGE 2: TERMS & CONDITIONS -->
+    <div class="mou-page-break">
+      <h2 style="color:var(--red-dark);border-bottom:2px solid var(--gold);padding-bottom:4px;">${t('termsTitle')}</h2>
+      <ol style="font-size:0.84rem;line-height:1.5;padding-left:20px;">${termsHtml}</ol>
+    </div>
+
+    <!-- VERIFICATION FOOTER (3 BLOCKS) -->
+    <div class="verif-grid">
+      <div class="verif-card">
+        <b>${t('preparedBy')}</b>
+        ${q.Staff_Photo_URL ? `<img class="vphoto" src="${q.Staff_Photo_URL}" alt="Staff" />` : '<div style="height:40px;"></div>'}
+        <div>${q.Created_By_Name || ''}</div>
+        <div>${q.Staff_GPS_Lat ? 'GPS: ' + q.Staff_GPS_Lat + ', ' + q.Staff_GPS_Lng : ''}</div>
+        <div>${q.Staff_GPS_Time || ''}</div>
+      </div>
+      <div class="verif-card">
+        <b>${t('acceptedBy')}</b>
+        ${q.Client_Photo_URL ? `<img class="vphoto" src="${q.Client_Photo_URL}" alt="Client" />` : ''}
+        ${q.Client_Signature_URL ? `<img class="vsign" src="${q.Client_Signature_URL}" alt="Sign" />` : '<div style="height:40px;color:var(--muted);">Pending Signature</div>'}
+        <div>${q.Client_Sign_Name || ''} ${q.Client_Sign_Designation ? '(' + q.Client_Sign_Designation + ')' : ''}</div>
+        <div>${q.Client_GPS_Lat ? 'GPS: ' + q.Client_GPS_Lat + ', ' + q.Client_GPS_Lng : ''}</div>
+        <div>${q.Client_Signed_Timestamp || ''}</div>
+      </div>
+      <div class="verif-card">
+        <b>${t('approvedBy')}</b>
+        ${q.Admin_Signature_URL ? `<img class="vsign" src="${q.Admin_Signature_URL}" alt="Admin Sign" />` : ''}
+        <div style="margin-top:6px;"><b>${q.Admin_Approval_Status || 'Pending'}</b></div>
+        <div>${q.Admin_Approved_By || ''}</div>
+        <div>${q.Admin_Approval_Timestamp || ''}</div>
+        <div>${q.Admin_Remarks || ''}</div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: RESOURCES & QR CODES -->
+    <div class="mou-page-break">
+      <h2 style="color:var(--red-dark);border-bottom:2px solid var(--gold);padding-bottom:4px;">${t('resourcesTitle')}</h2>
+      <div class="qr-grid">${qrHtml}</div>
+    </div>
+  </div>`;
+
+  document.getElementById(containerId).innerHTML = html;
+}
+
+/* ==================== CLIENT SUBMIT SIGN ==================== */
+async function submitClientSignature() {
+  const name = document.getElementById('clientSignName').value.trim();
+  const desig = document.getElementById('clientSignDesig').value.trim();
+  const canvas = document.getElementById('clientSigCanvas');
+  if (!name || !desig) { toast('Please enter Name and Designation.'); return; }
+  if (!canvas._signed) { toast('Please draw your signature.'); return; }
+  if (!mediaState.client.photo) { toast('Please capture a live photo.'); return; }
+
+  const params = new URLSearchParams(window.location.search);
+  const res = await apiPost({
+    action: 'clientSign',
+    quotationId: params.get('id'),
+    token: params.get('t'),
+    clientSignName: name,
+    clientSignDesignation: desig,
+    signatureBase64: canvas.toDataURL('image/png'),
+    clientPhotoBase64: mediaState.client.photo,
+    clientGpsLat: mediaState.client.lat,
+    clientGpsLng: mediaState.client.lng,
+    clientGpsTime: mediaState.client.time
+  });
+  if (res.ok) {
+    toast('Thank you! MoU signed successfully.');
+    location.reload();
+  } else {
+    toast(res.error || 'Error submitting signature.');
+  }
+}
+
+/* ==================== ADMIN APPROVAL ==================== */
+function openApproveModal(qId, orgName) {
+  approveTargetId = qId;
+  document.getElementById('approveInfo').textContent = 'MoU: ' + qId + ' — ' + orgName;
+  document.getElementById('approveModal').classList.remove('hidden');
+}
+function closeApproveModal() {
+  document.getElementById('approveModal').classList.add('hidden');
+}
+async function submitAdminDecision(decision) {
+  const c = document.getElementById('adminSigCanvas');
+  const res = await apiPost({
+    action: 'adminApprove',
+    quotationId: approveTargetId,
+    adminEmail: USER.email,
+    adminUserId: USER.userId,
+    decision: decision,
+    remarks: document.getElementById('adminRemarks').value.trim(),
+    adminSignatureBase64: c._signed ? c.toDataURL('image/png') : ''
+  });
+  if (res.ok) {
+    toast('Decision saved: ' + res.status);
+    closeApproveModal();
+    loadQuotationsList();
+  } else {
+    toast(res.error || 'Error saving approval.');
+  }
+}
+
+/* ==================== INTERNAL FEEDBACK ==================== */
+async function submitInternalFeedback() {
+  const txt = document.getElementById('fbText').value.trim();
+  if (!txt) { toast('Write a short suggestion first.'); return; }
+  const res = await apiPost({
+    action: 'feedback',
+    quotationId: (currentDoc && currentDoc.Quotation_ID) || '',
+    staffId: USER.userId,
+    staffName: USER.name,
+    rating: document.getElementById('fbRating').value,
+    feedback: txt
+  });
+  if (res.ok) {
+    toast('Feedback saved. Thank you!');
+    document.getElementById('fbText').value = '';
+  }
+}
+</script>
+</body>
+</html>
